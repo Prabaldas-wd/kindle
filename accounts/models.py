@@ -4,6 +4,7 @@ from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.contrib.auth.models import PermissionsMixin
 from django.db import models
 from django.utils import timezone
+from enum import Enum
 
 class UserManager(BaseUserManager):
     use_in_migrations = True
@@ -35,6 +36,13 @@ class UserManager(BaseUserManager):
     def get_by_natural_key(self, username):
         # Lets email login be case-insensitive (emails are stored lowercase).
         return self.get(email=(username or "").strip().lower())
+    
+class Gender(models.TextChoices):
+    MALE = "male"
+    FEMALE = "female"
+    OTHER = "other"
+    PREFER_NOT_TO_SAY = "prefer_not_to_say" 
+
 
 class User(AbstractBaseUser, PermissionsMixin):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -45,6 +53,12 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_active=models.BooleanField(default=True)
     is_staff=models.BooleanField(default=False)
     date_joined=models.DateTimeField(default=timezone.now)
+    date_of_birth=models.DateField(null=True, blank=True)
+    gender=models.CharField(null=True, blank=True, choices=Gender.choices)
+    occupation=models.CharField(null=True, default=True)
+    hobbies=models.CharField(null=True, default=True)
+    interest=models.CharField(null=True, default=True)
+    profile_photo=models.ImageField(upload_to='profile_photo/', blank=True, null=True)
 
     objects = UserManager()
 
