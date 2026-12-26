@@ -6,6 +6,9 @@ from rest_framework import status
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.permissions import AllowAny
+
+from matches.models import Swipe
 
 from .geo import bounding_box, distance_km_expression, round_coordinate
 from .models import MAX_INTERESTS, MAX_PHOTOS, MIN_PHOTOS, Interest, Photo, Profile, calculate_age
@@ -26,6 +29,8 @@ def choices(text_choices):
 
 class ProfileOptionsView(APIView):
     """GET /api/profile/options/ - every dropdown option, so the app never hard-codes them."""
+
+    permission_classes = [AllowAny]
 
     def get(self, request):
         return Response(
@@ -218,6 +223,7 @@ class NearbyProfilesView(APIView):
 
         candidates = (
             Profile.objects.exclude(user=request.user)
+            .exclude(user__in=Swipe.objects.filter(swiper=request.user).values("target"))  # already swiped
             .filter(user__is_active=True)
             # 1. roughly nearby (fast, uses the index)
             .filter(latitude__range=(min_lat, max_lat), longitude__range=(min_lng, max_lng))

@@ -51,7 +51,8 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt.token_blacklist',
     'accounts',
     'chat',
-    'profiles'
+    'profiles',
+    'matches',
 ]
 
 MIDDLEWARE = [
@@ -99,6 +100,8 @@ REST_FRAMEWORK = {
         "anon": "100/min",
         "user": "600/min",
         "register": "10/hour",
+        "swipe": "500/hour",
+        "message": "60/min",
         "login": "10/min",
     },
 }

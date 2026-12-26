@@ -22,7 +22,9 @@ from django.conf.urls.static import static
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("api/auth/", include("accounts.urls")),
-    path("api/profile/", include("profiles.urls"))
+    path("api/profile/", include("profiles.urls")),
+    path("api/matches/", include("matches.urls")),
+    path("api/chat/", include("chat.urls")),
 ]
 
 if settings.DEBUG:
